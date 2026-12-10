@@ -864,6 +864,13 @@ function addMonths(monthStr, n){
   const d = new Date(y, m-1+n, 1);
   return ym(d);
 }
+// O nome do cartão é digitado à mão: "BLACK", "black" e "Black " são o mesmo cartão. Devolve a grafia
+// já cadastrada, para não criar um cartão novo (e duplicar as parcelas) só por maiúscula ou espaço.
+function nomeCartaoExistente(nome){
+  const chave = s => String(s).trim().replace(/\s+/g,' ').toLocaleLowerCase('pt-BR');
+  const jaCadastrado = [...parcelas, ...faturasHistorico].map(x => x.cartao).find(c => chave(c) === chave(nome));
+  return jaCadastrado || String(nome).trim();
+}
 function parcelaMesFim(p){
   if(p.parcelasTotais == null) return '9999-12'; // despesa fixa recorrente, sem fim
   return addMonths(p.mesPrimeiraParcela, p.parcelasTotais - 1);
@@ -2585,7 +2592,7 @@ despesaFixaOverlay.addEventListener('click', (e)=>{ if(e.target===despesaFixaOve
 
 document.getElementById('btnDfSalvar').onclick = async ()=>{
   const descricao = document.getElementById('dfDescricao').value.trim();
-  const cartao = document.getElementById('dfCartao').value.trim() || '—';
+  const cartao = nomeCartaoExistente(document.getElementById('dfCartao').value) || '—';
   const valor = parseFloat(document.getElementById('dfValor').value);
 
   if(!descricao || isNaN(valor) || valor<=0){
@@ -2611,7 +2618,7 @@ document.getElementById('btnDfSalvar').onclick = async ()=>{
 };
 
 document.getElementById('btnFcEnviar').onclick = async ()=>{
-  const cartao = document.getElementById('fcCartao').value.trim();
+  const cartao = nomeCartaoExistente(document.getElementById('fcCartao').value);
   const mesEscolhido = document.getElementById('fcMes').value;
   const file = document.getElementById('fcFile').files[0];
   const status = document.getElementById('fcStatus');
